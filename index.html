@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#145a4a">
+  <meta name="description" content="Digi Help - آپ کا ڈیجیٹل گھریلو کھاتہ">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <title>Digi Help</title>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><div class="logo">DH</div><div><h1>Digi Help</h1><p>آپ کا ڈیجیٹل کھاتہ</p></div></div>
+    <button id="installBtn" class="install" hidden>موبائل پر انسٹال کریں</button>
+  </header>
+  <main>
+    <section class="welcome card">
+      <div><span class="eyebrow">خوش آمدید</span><h2>اپنے گھر کا حساب آسان بنائیں</h2><p>آمدنی، خرچ اور ادھار ایک جگہ درج کریں۔</p></div>
+      <div class="hero-icon">📒</div>
+    </section>
+    <section class="stats">
+      <article class="stat card"><span>کل آمدنی</span><strong id="incomeTotal">Rs 0</strong></article>
+      <article class="stat card"><span>کل خرچ</span><strong id="expenseTotal">Rs 0</strong></article>
+      <article class="stat card"><span>باقی رقم</span><strong id="balanceTotal">Rs 0</strong></article>
+    </section>
+    <section class="card form-card">
+      <h2>نیا اندراج</h2>
+      <form id="entryForm">
+        <label>اندراج کی قسم
+          <select id="kind"><option value="income">آمدنی</option><option value="expense">خرچ</option></select>
+        </label>
+        <label>تفصیل
+          <input id="note" maxlength="70" placeholder="مثلاً تنخواہ، راشن، بجلی کا بل" required>
+        </label>
+        <label>رقم (روپے)
+          <input id="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="مثلاً 2500" required>
+        </label>
+        <button class="primary" type="submit">اندراج محفوظ کریں</button>
+      </form>
+    </section>
+
+    <section class="card form-card">
+      <h2>آن لائن بل چیک کریں</h2>
+      <p class="notice">اپنی کمپنی منتخب کریں۔ آپ کا نمبر صرف متعلقہ آفیشل ویب سائٹ پر درج ہوگا۔</p>
+      <label>بل کی قسم
+        <select id="billType"><option value="electric">بجلی</option><option value="gas">گیس</option></select>
+      </label>
+      <label>کمپنی
+        <select id="billCompany">
+          <option value="LESCO">LESCO</option><option value="MEPCO">MEPCO</option>
+          <option value="IESCO">IESCO</option><option value="FESCO">FESCO</option>
+          <option value="GEPCO">GEPCO</option><option value="PESCO">PESCO</option>
+          <option value="HESCO">HESCO</option><option value="SEPCO">SEPCO</option>
+          <option value="QESCO">QESCO</option><option value="TESCO">TESCO</option>
+          <option value="HAZECO">HAZECO</option><option value="KE">K-Electric</option>
+          <option value="SNGPL">SNGPL گیس</option><option value="SSGC">SSGC گیس</option>
+        </select>
+      </label>
+      <button id="billBtn" class="primary" type="button">آفیشل بل ویب سائٹ کھولیں</button>
+      <p class="notice">نوٹ: بل دیکھنے کے لیے اپنا ریفرنس/صارف نمبر متعلقہ سرکاری یا کمپنی پورٹل پر درج کریں۔ Digi Help آپ کا بل نمبر محفوظ نہیں کرتا۔</p>
+    </section>
+    <section class="card history">
+      <div class="section-head"><h2>حالیہ اندراجات</h2><button id="clearBtn" class="text-btn">تمام اندراجات مٹائیں</button></div>
+      <div id="entries"><p class="empty">ابھی کوئی اندراج موجود نہیں۔</p></div>
+    </section>
+    <p class="notice">ابتدائی نمونہ: اندراجات اسی براؤزر/ڈیوائس میں محفوظ ہوتے ہیں۔ محفوظ اکاؤنٹس اور آن لائن بیک اپ ابھی منسلک نہیں ہیں۔</p>
+  </main>
+  <footer>© Digi Help</footer>
+  <script src="app.js"></script>
+</body>
+</html>

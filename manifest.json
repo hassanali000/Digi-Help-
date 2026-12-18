@@ -1,0 +1,12 @@
+{
+  "name": "Digi Help",
+  "short_name": "Digi Help",
+  "description": "آپ کا ڈیجیٹل گھریلو کھاتہ",
+  "lang": "ur",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f8f6",
+  "theme_color": "#145a4a",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
