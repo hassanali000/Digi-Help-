@@ -2,186 +2,214 @@ const WHATSAPP_NUMBER = "923062365713";
 const SERVICE_FEE = "500";
 const AI_DAILY_LIMIT = 10;
 
-// Switch active box / panel
-function openPanel(panelId, cardEl) {
-  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-  document.querySelectorAll(".service-box").forEach(c => c.classList.remove("active"));
+const $ = id => document.getElementById(id);
+let entries = JSON.parse(localStorage.getItem('digiHelpEntries') || '[]');
+const money = n => 'Rs ' + Number(n).toLocaleString('en-PK');
 
-  const target = document.getElementById(panelId);
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function render() {
+  const income = entries.filter(x => x.kind === 'income').reduce((s, x) => s + x.amount, 0);
+  const expense = entries.filter(x => x.kind === 'expense').reduce((s, x) => s + x.amount, 0);
+  $('incomeTotal').textContent = money(income);
+  $('expenseTotal').textContent = money(expense);
+  $('balanceTotal').textContent = money(income - expense);
+  $('entries').innerHTML = entries.length
+    ? entries.slice().reverse().map(x => `<div class="entry"><div>${escapeHtml(x.note)}<small>${new Date(x.date).toLocaleDateString('ur-PK')}</small></div><b class="${x.kind === 'income' ? 'plus' : 'minus'}">${x.kind === 'income' ? '+' : '−'} ${money(x.amount)}</b></div>`).join('')
+    : '<p class="empty">ابھی کوئی اندراج موجود نہیں۔</p>';
+}
+
+$('entryForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const amount = Number($('amount').value);
+  if (!amount || amount < 1) return;
+  entries.push({ kind: $('kind').value, note: $('note').value.trim(), amount, date: new Date().toISOString() });
+  localStorage.setItem('digiHelpEntries', JSON.stringify(entries));
+  $('entryForm').reset();
+  render();
+});
+
+$('clearBtn').addEventListener('click', () => {
+  if (confirm('کیا آپ واقعی تمام اندراجات مٹانا چاہتے ہیں؟')) {
+    entries = [];
+    localStorage.removeItem('digiHelpEntries');
+    render();
+  }
+});
+
+let deferredPrompt;
+$('installBtn').hidden = true;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  $('installBtn').hidden = false;
+});
+$('installBtn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  $('installBtn').hidden = true;
+});
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+
+const billLinks = {
+  LESCO: 'https://bill.pitc.com.pk/lescobill', MEPCO: 'https://bill.pitc.com.pk/mepcobill',
+  IESCO: 'https://bill.pitc.com.pk/iescobill', FESCO: 'https://bill.pitc.com.pk/fescobill',
+  GEPCO: 'https://bill.pitc.com.pk/gepcobill', PESCO: 'https://bill.pitc.com.pk/pescobill',
+  HESCO: 'https://bill.pitc.com.pk/hescobill', SEPCO: 'https://bill.pitc.com.pk/sepcobill',
+  QESCO: 'https://bill.pitc.com.pk/qescobill', TESCO: 'https://bill.pitc.com.pk/tescobill',
+  HAZECO: 'https://bill.pitc.com.pk/hazecobill', KE: 'https://www.ke.com.pk/customer-services/bill-payment/',
+  SNGPL: 'https://www.sngpl.com.pk/', SSGC: 'https://viewbill.ssgc.com.pk/'
+};
+
+$('billType').addEventListener('change', () => {
+  const gas = $('billType').value === 'gas';
+  $('billCompany').value = gas ? 'SNGPL' : 'LESCO';
+  [...$('billCompany').options].forEach(o => {
+    o.hidden = gas ? !['SNGPL', 'SSGC'].includes(o.value) : ['SNGPL', 'SSGC'].includes(o.value);
+  });
+});
+
+$('billBtn').addEventListener('click', () => {
+  const url = billLinks[$('billCompany').value];
+  if (url) window.open(url, '_blank', 'noopener,noreferrer');
+});
+
+// VIP separate boxes logic
+function openPanel(panelId, cardEl) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.service-box').forEach(c => c.classList.remove('active'));
+  const target = $(panelId);
   if (target) {
-    target.classList.add("active");
-    if (cardEl) cardEl.classList.add("active");
-    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    target.classList.add('active');
+    if (cardEl) cardEl.classList.add('active');
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
 
 function closePanels() {
-  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-  document.querySelectorAll(".service-box").forEach(c => c.classList.remove("active"));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.service-box').forEach(c => c.classList.remove('active'));
 }
 
-// Direct WhatsApp helper
-function sendToWhatsApp(message) {
-  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-  window.open(url, "_blank", "noopener,noreferrer");
+function sendWa(msg) {
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
 }
 
-// 1. EOBI Box -> Direct WhatsApp Message
 function eobiWhatsApp() {
-  const name = document.getElementById("eobiName").value.trim();
-  const cnic = document.getElementById("eobiCnic").value.trim();
-  const text =
+  const name = $('eobiName').value.trim();
+  const cnic = $('eobiCnic').value.trim();
+  const msg =
     `السلام علیکم! مجھے Digi-Help سے EOBI اسٹیٹس اور کنٹری بیوشن چیک کروانا ہے۔\n` +
-    (name ? `نام: ${name}\n` : "") +
-    (cnic ? `CNIC / EOBI نمبر: ${cnic}\n` : "") +
+    (name ? `نام: ${name}\n` : '') +
+    (cnic ? `CNIC / EOBI نمبر: ${cnic}\n` : '') +
     `سروس فیس: ${SERVICE_FEE} روپے`;
-  sendToWhatsApp(text);
+  sendWa(msg);
 }
 
-// 2. Benazir (BISP 8171) Box -> Copy CNIC & open official 8171 web portal or WhatsApp
 function checkBenazir() {
-  const cnic = document.getElementById("bispCnic").value.trim();
-  const statusEl = document.getElementById("bispMsg");
-  if (cnic && navigator.clipboard) {
-    navigator.clipboard.writeText(cnic).catch(() => {});
-    statusEl.innerHTML = `آپ کا CNIC (<strong>${cnic}</strong>) کاپی ہو گیا ہے۔ اب <strong>8171 پورٹل</strong> میں پیسٹ کر کے چیک کریں۔`;
-  } else {
-    statusEl.textContent = "8171 سرکاری پورٹل کھل رہا ہے، وہاں اپنا شناختی کارڈ نمبر درج کریں۔";
-  }
-  statusEl.style.display = "block";
-  window.open("https://8171.bisp.gov.pk/", "_blank", "noopener,noreferrer");
+  const cnic = $('bispCnic').value.trim();
+  const el = $('bispMsg');
+  if (cnic && navigator.clipboard) navigator.clipboard.writeText(cnic).catch(() => {});
+  el.style.display = 'block';
+  el.innerHTML = cnic
+    ? `CNIC (<strong>${escapeHtml(cnic)}</strong>) کاپی ہو گیا ہے۔ اب <strong>8171 پورٹل</strong> میں پیسٹ کریں۔`
+    : '8171 پورٹل کھل رہا ہے، وہاں اپنا شناختی کارڈ نمبر درج کریں۔';
+  window.open('https://8171.bisp.gov.pk/', '_blank', 'noopener,noreferrer');
 }
 
 function bispWhatsApp() {
-  const cnic = document.getElementById("bispCnic").value.trim();
-  const text =
+  const cnic = $('bispCnic').value.trim();
+  const msg =
     `السلام علیکم! مجھے بینظیر (BISP 8171) قسط کی معلومات درکار ہیں۔\n` +
-    (cnic ? `CNIC نمبر: ${cnic}\n` : "") +
+    (cnic ? `CNIC نمبر: ${cnic}\n` : '') +
     `سروس فیس: ${SERVICE_FEE} روپے`;
-  sendToWhatsApp(text);
+  sendWa(msg);
 }
 
-// 3. Pakistan Income Tax Calculator (Salaried Annual / Monthly)
 function calculateTax() {
-  const incomeInput = parseFloat(document.getElementById("taxIncome").value);
-  const period = document.getElementById("taxPeriod").value;
-  const out = document.getElementById("taxResult");
-
-  if (isNaN(incomeInput) || incomeInput <= 0) {
-    out.style.display = "block";
-    out.innerHTML = "براہ کرم اپنی درست تنخواہ / آمدنی درج کریں۔";
+  const val = parseFloat($('taxIncome').value);
+  const period = $('taxPeriod').value;
+  const out = $('taxResult');
+  out.style.display = 'block';
+  if (isNaN(val) || val <= 0) {
+    out.textContent = 'براہ کرم درست تنخواہ / آمدنی درج کریں۔';
     return;
   }
+  const annual = period === 'monthly' ? val * 12 : val;
+  let tax = 0;
+  if (annual <= 600000) tax = 0;
+  else if (annual <= 1200000) tax = (annual - 600000) * 0.01;
+  else if (annual <= 2200000) tax = 6000 + (annual - 1200000) * 0.11;
+  else if (annual <= 3200000) tax = 116000 + (annual - 2200000) * 0.23;
+  else if (annual <= 4100000) tax = 346000 + (annual - 3200000) * 0.30;
+  else tax = 616000 + (annual - 4100000) * 0.35;
 
-  const annual = period === "monthly" ? incomeInput * 12 : incomeInput;
-  let annualTax = 0;
-
-  // Approximate Pakistan salaried tax slabs (Finance Act)
-  if (annual <= 600000) {
-    annualTax = 0;
-  } else if (annual <= 1200000) {
-    annualTax = (annual - 600000) * 0.01;
-  } else if (annual <= 2200000) {
-    annualTax = 6000 + (annual - 1200000) * 0.11;
-  } else if (annual <= 3200000) {
-    annualTax = 116000 + (annual - 2200000) * 0.23;
-  } else if (annual <= 4100000) {
-    annualTax = 346000 + (annual - 3200000) * 0.30;
-  } else {
-    annualTax = 616000 + (annual - 4100000) * 0.35;
-  }
-
-  const monthlyTax = Math.round(annualTax / 12);
-  const netMonthly = Math.round((annual - annualTax) / 12);
-
-  out.style.display = "block";
+  const monthlyTax = Math.round(tax / 12);
+  const netMonthly = Math.round((annual - tax) / 12);
   out.innerHTML = `
-    <strong>ٹیکس حساب کا نتیجہ (اندازاً):</strong><br>
+    <strong>ٹیکس حساب (اندازاً):</strong><br>
     سالانہ آمدنی: <strong>Rs. ${Math.round(annual).toLocaleString()}</strong><br>
-    سالانہ ٹیکس: <strong>Rs. ${Math.round(annualTax).toLocaleString()}</strong><br>
+    سالانہ ٹیکس: <strong>Rs. ${Math.round(tax).toLocaleString()}</strong><br>
     ماہانہ ٹیکس: <strong>Rs. ${monthlyTax.toLocaleString()}</strong><br>
     ٹیکس کے بعد ماہانہ تنخواہ: <strong>Rs. ${netMonthly.toLocaleString()}</strong>
-    <div style="margin-top:8px;font-size:12px;color:#475569;">نوٹ: یہ اندازہ تنخواہ دار طبقے کے مطابق ہے۔ درست ریٹرن/ٹیکس رہنمائی کے لیے واٹس ایپ پر رابطہ کریں۔</div>
   `;
 }
 
-// 4. Free Ask AI (built-in instant smart assistant with daily free limit)
 function getAiUsage() {
   const today = new Date().toISOString().slice(0, 10);
-  const saved = JSON.parse(localStorage.getItem("digi_ai_usage") || "{}");
-  if (saved.date !== today) {
-    return { date: today, count: 0 };
-  }
-  return saved;
+  const saved = JSON.parse(localStorage.getItem('digi_ai_usage') || '{}');
+  return saved.date === today ? saved : { date: today, count: 0 };
 }
 
-function updateAiLimitLabel() {
+function updateAiLimit() {
   const usage = getAiUsage();
   const rem = Math.max(0, AI_DAILY_LIMIT - usage.count);
-  const el = document.getElementById("aiLimitText");
-  if (el) {
-    el.textContent = `آج کے مفت AI سوالات باقی ہیں: ${rem} / ${AI_DAILY_LIMIT}`;
-  }
+  if ($('aiLimitText')) $('aiLimitText').textContent = `آج کے مفت AI سوالات باقی ہیں: ${rem} / ${AI_DAILY_LIMIT}`;
 }
 
-function appendAiMsg(text, sender) {
-  const chat = document.getElementById("aiChat");
-  const div = document.createElement("div");
-  div.className = `msg ${sender}`;
+function appendAi(text, who) {
+  const div = document.createElement('div');
+  div.className = `msg ${who}`;
   div.textContent = text;
-  chat.appendChild(div);
-  chat.scrollTop = chat.scrollHeight;
+  $('aiChat').appendChild(div);
+  $('aiChat').scrollTop = $('aiChat').scrollHeight;
 }
 
-function getSmartReply(q) {
-  const lower = q.toLowerCase();
-  if (lower.includes("eobi") || q.includes("ای او بی آئی") || q.includes("پنشن")) {
-    return "EOBI اسٹیٹس اور کنٹری بیوشن چیک کروانے کے لیے اوپر 'EOBI' باکس کھولیں اور سیدھا واٹس ایپ پر اپنا CNIC بھیجیں۔ مکمل مدد کی سروس فیس 500 روپے ہے۔";
-  }
-  if (lower.includes("bisp") || lower.includes("benazir") || lower.includes("8171") || q.includes("بینظیر") || q.includes("قسط")) {
-    return "بینظیر انکم سپورٹ (8171) قسط چیک کرنے کے لیے 'بینظیر قسط' باکس کھولیں، اپنا شناختی کارڈ نمبر لکھیں اور سرکاری 8171 پورٹل پر چیک کریں۔";
-  }
-  if (lower.includes("tax") || q.includes("ٹیکس") || q.includes("تنخواہ")) {
-    return "ٹیکس معلوم کرنے کے لیے 'ٹیکس کیلکولیٹر' باکس کھولیں اور اپنی ماہانہ یا سالانہ تنخواہ درج کریں۔ یہ خودکار طور پر ٹیکس نکال کر دکھا دے گا۔";
-  }
-  if (lower.includes("fee") || lower.includes("fees") || q.includes("فیس") || q.includes("پیسے")) {
-    return "Digi-Help پر ذاتی آن لائن رہنمائی اور سروس چیک کروانے کی فیس 500 روپے ہے۔";
-  }
-  if (lower.includes("whatsapp") || lower.includes("number") || q.includes("واٹس ایپ") || q.includes("نمبر") || q.includes("رابطہ")) {
-    return "ہمارا واٹس ایپ نمبر +923062365713 ہے۔ آپ نیچے دیے گئے ہرے واٹس ایپ بٹن سے بھی سیدھا میسج کر سکتے ہیں۔";
-  }
-  return "میں آپ کی EOBI، بینظیر قسط (8171)، اور ٹیکس کیلکولیٹر کے بارے میں رہنمائی کر سکتا ہوں۔ اگر آپ کو مزید تفصیل چاہیے تو اپنا سوال واضح لکھیں یا واٹس ایپ (+923062365713) پر رابطہ کریں۔";
+function replyAi(q) {
+  const l = q.toLowerCase();
+  if (l.includes('eobi') || q.includes('ای او بی آئی')) return 'EOBI باکس کھولیں اور سیدھا واٹس ایپ (+923062365713) پر CNIC بھیجیں۔ فیس 500 روپے ہے۔';
+  if (l.includes('8171') || l.includes('bisp') || q.includes('بینظیر') || q.includes('قسط')) return 'بینظیر قسط باکس میں CNIC لکھیں اور 8171 پورٹل کھولیں۔';
+  if (l.includes('tax') || q.includes('ٹیکس')) return 'ٹیکس کیلکولیٹر باکس میں ماہانہ یا سالانہ تنخواہ درج کریں۔';
+  if (q.includes('بل') || l.includes('bill')) return 'بل چیک باکس میں بجلی یا گیس کی کمپنی منتخب کر کے آفیشل پورٹل کھولیں۔';
+  return 'میں EOBI، بینظیر 8171، ٹیکس کیلکولیٹر، بل چیک اور گھریلو کھاتہ میں مدد کر سکتا ہوں۔';
 }
 
 function askAi() {
-  const input = document.getElementById("aiInput");
-  const q = input.value.trim();
+  const q = $('aiInput').value.trim();
   if (!q) return;
-
   const usage = getAiUsage();
   if (usage.count >= AI_DAILY_LIMIT) {
-    appendAiMsg("آج کی مفت AI حد (10 سوالات) پوری ہو گئی ہے۔ مزید مدد کے لیے کل دوبارہ کوشش کریں یا واٹس ایپ پر رابطہ کریں۔", "bot");
+    appendAi('آج کے 10 مفت AI سوالات پورے ہو گئے ہیں۔ کل دوبارہ کوشش کریں یا واٹس ایپ پر رابطہ کریں۔', 'bot');
     return;
   }
-
-  appendAiMsg(q, "user");
-  input.value = "";
-
+  appendAi(q, 'user');
+  $('aiInput').value = '';
   usage.count += 1;
-  localStorage.setItem("digi_ai_usage", JSON.stringify(usage));
-  updateAiLimitLabel();
-
-  setTimeout(() => {
-    appendAiMsg(getSmartReply(q), "bot");
-  }, 300);
+  localStorage.setItem('digi_ai_usage', JSON.stringify(usage));
+  updateAiLimit();
+  setTimeout(() => appendAi(replyAi(q), 'bot'), 250);
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  updateAiLimitLabel();
-  const aiInput = document.getElementById("aiInput");
-  if (aiInput) {
-    aiInput.addEventListener("keydown", e => {
-      if (e.key === "Enter") askAi();
-    });
-  }
+document.addEventListener('DOMContentLoaded', () => {
+  updateAiLimit();
+  $('aiInput').addEventListener('keydown', e => { if (e.key === 'Enter') askAi(); });
 });
+
+render();
