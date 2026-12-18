@@ -1,73 +1,161 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ur" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#145a4a">
-  <meta name="description" content="Digi Help - آپ کا ڈیجیٹل گھریلو کھاتہ">
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
-  <title>Digi Help</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digi-Help (ڈیجی ہیلپ) — EOBI، بینظیر قسط، ٹیکس کیلکولیٹر اور AI مدد</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="top">
-    <div class="brand"><div class="logo">DH</div><div><h1>Digi Help</h1><p>آپ کا ڈیجیٹل کھاتہ</p></div></div>
-    <button id="installBtn" class="install" hidden>موبائل پر انسٹال کریں</button>
+
+  <!-- Top Fee Banner -->
+  <div class="fee-banner">
+    📢 Digi-Help آن لائن سروس اور مکمل رہنمائی فیس صرف <span>500 روپے</span> | واٹس ایپ پر فوری مدد دستیاب ہے
+  </div>
+
+  <!-- VIP Hero Header -->
+  <header class="hero">
+    <div class="hero-inner">
+      <!-- Apni logo pic lagane ke liye 'logo.svg' ki jagah apni image (maslan logo.png) ka naam likhein -->
+      <img src="logo.svg" alt="Digi-Help Logo" class="logo-img" />
+      <h1>ڈیجی ہیلپ (Digi-Help)</h1>
+      <p>EOBI اسٹیٹس، بینظیر انکم سپورٹ قسط، ٹیکس کیلکولیٹر اور فری AI مدد — سب الگ الگ آسان باکسز میں</p>
+      <a class="wa-chip" href="https://wa.me/923062365713" target="_blank" rel="noopener noreferrer">
+        💬 +92 306 2365713
+      </a>
+    </div>
   </header>
-  <main>
-    <section class="welcome card">
-      <div><span class="eyebrow">خوش آمدید</span><h2>اپنے گھر کا حساب آسان بنائیں</h2><p>آمدنی، خرچ اور ادھار ایک جگہ درج کریں۔</p></div>
-      <div class="hero-icon">📒</div>
-    </section>
-    <section class="stats">
-      <article class="stat card"><span>کل آمدنی</span><strong id="incomeTotal">Rs 0</strong></article>
-      <article class="stat card"><span>کل خرچ</span><strong id="expenseTotal">Rs 0</strong></article>
-      <article class="stat card"><span>باقی رقم</span><strong id="balanceTotal">Rs 0</strong></article>
-    </section>
-    <section class="card form-card">
-      <h2>نیا اندراج</h2>
-      <form id="entryForm">
-        <label>اندراج کی قسم
-          <select id="kind"><option value="income">آمدنی</option><option value="expense">خرچ</option></select>
-        </label>
-        <label>تفصیل
-          <input id="note" maxlength="70" placeholder="مثلاً تنخواہ، راشن، بجلی کا بل" required>
-        </label>
-        <label>رقم (روپے)
-          <input id="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="مثلاً 2500" required>
-        </label>
-        <button class="primary" type="submit">اندراج محفوظ کریں</button>
-      </form>
+
+  <main class="container">
+
+    <!-- 4 Separate VIP Boxes -->
+    <div class="boxes-grid">
+      <div class="service-box" onclick="openPanel('panel-eobi', this)">
+        <span class="service-icon">🏛️</span>
+        <h3>EOBI اسٹیٹس</h3>
+        <p>واٹس ایپ پر سیدھا میسج بھیجیں اور اسٹیٹس / کنٹری بیوشن معلوم کریں</p>
+      </div>
+
+      <div class="service-box" onclick="openPanel('panel-bisp', this)">
+        <span class="service-icon">💳</span>
+        <h3>بینظیر قسط (8171)</h3>
+        <p>اپنی بینظیر انکم سپورٹ قسط آن لائن چیک کریں</p>
+      </div>
+
+      <div class="service-box" onclick="openPanel('panel-tax', this)">
+        <span class="service-icon">🧮</span>
+        <h3>ٹیکس کیلکولیٹر</h3>
+        <p>اپنی ماہانہ یا سالانہ تنخواہ پر ٹیکس کا فوراً حساب لگائیں</p>
+      </div>
+
+      <div class="service-box" onclick="openPanel('panel-ai', this)">
+        <span class="service-icon">🤖</span>
+        <h3>Ask AI (مفت)</h3>
+        <p>اپنے سوالات مفت پوچھیں (روزانہ 10 مفت سوالات)</p>
+      </div>
+    </div>
+
+    <!-- PANEL 1: EOBI -->
+    <section id="panel-eobi" class="panel">
+      <div class="panel-header">
+        <h2>🏛️ EOBI اسٹیٹس اور کنٹری بیوشن</h2>
+        <button class="close-btn" type="button" onclick="closePanels()">بند کریں ✖</button>
+      </div>
+      <div class="fee-note">
+        سروس فیس: 500 روپے — نیچے بٹن دبانے سے سیدھا آپ کا میسج ہمارے واٹس ایپ (+923062365713) پر جائے گا۔
+      </div>
+      <div class="form-group">
+        <label for="eobiName">آپ کا نام (اختیاری)</label>
+        <input id="eobiName" type="text" placeholder="اپنا نام لکھیں" />
+      </div>
+      <div class="form-group">
+        <label for="eobiCnic">شناختی کارڈ نمبر (CNIC) یا EOBI رجسٹریشن نمبر</label>
+        <input id="eobiCnic" type="text" placeholder="مثال: 35202-1234567-1" dir="ltr" />
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-wa" type="button" onclick="eobiWhatsApp()">
+          💬 واٹس ایپ پر سیدھا میسج بھیجیں
+        </button>
+        <a class="btn btn-outline" href="https://www.eobi.gov.pk/" target="_blank" rel="noopener noreferrer">
+          🌐 سرکاری EOBI پورٹل
+        </a>
+      </div>
     </section>
 
-    <section class="card form-card">
-      <h2>آن لائن بل چیک کریں</h2>
-      <p class="notice">اپنی کمپنی منتخب کریں۔ آپ کا نمبر صرف متعلقہ آفیشل ویب سائٹ پر درج ہوگا۔</p>
-      <label>بل کی قسم
-        <select id="billType"><option value="electric">بجلی</option><option value="gas">گیس</option></select>
-      </label>
-      <label>کمپنی
-        <select id="billCompany">
-          <option value="LESCO">LESCO</option><option value="MEPCO">MEPCO</option>
-          <option value="IESCO">IESCO</option><option value="FESCO">FESCO</option>
-          <option value="GEPCO">GEPCO</option><option value="PESCO">PESCO</option>
-          <option value="HESCO">HESCO</option><option value="SEPCO">SEPCO</option>
-          <option value="QESCO">QESCO</option><option value="TESCO">TESCO</option>
-          <option value="HAZECO">HAZECO</option><option value="KE">K-Electric</option>
-          <option value="SNGPL">SNGPL گیس</option><option value="SSGC">SSGC گیس</option>
+    <!-- PANEL 2: Benazir (BISP 8171) -->
+    <section id="panel-bisp" class="panel">
+      <div class="panel-header">
+        <h2>💳 بینظیر قسط (BISP 8171) آن لائن چیک</h2>
+        <button class="close-btn" type="button" onclick="closePanels()">بند کریں ✖</button>
+      </div>
+      <div class="form-group">
+        <label for="bispCnic">شناختی کارڈ نمبر (بغیر ڈیش کے یا ڈیش کے ساتھ)</label>
+        <input id="bispCnic" type="text" placeholder="مثال: 3520212345671" dir="ltr" />
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button" onclick="checkBenazir()">
+          ✅ نمبر کاپی کریں اور 8171 پورٹل کھولیں
+        </button>
+        <button class="btn btn-wa" type="button" onclick="bispWhatsApp()">
+          💬 واٹس ایپ پر مدد لیں
+        </button>
+      </div>
+      <div id="bispMsg" class="result-box" style="display:none;"></div>
+    </section>
+
+    <!-- PANEL 3: Tax Calculator -->
+    <section id="panel-tax" class="panel">
+      <div class="panel-header">
+        <h2>🧮 پاکستان ٹیکس کیلکولیٹر</h2>
+        <button class="close-btn" type="button" onclick="closePanels()">بند کریں ✖</button>
+      </div>
+      <div class="form-group">
+        <label for="taxPeriod">آمدنی کی قسم منتخب کریں</label>
+        <select id="taxPeriod">
+          <option value="monthly">ماہانہ تنخواہ (Monthly)</option>
+          <option value="annual">سالانہ آمدنی (Annual)</option>
         </select>
-      </label>
-      <button id="billBtn" class="primary" type="button">آفیشل بل ویب سائٹ کھولیں</button>
-      <p class="notice">نوٹ: بل دیکھنے کے لیے اپنا ریفرنس/صارف نمبر متعلقہ سرکاری یا کمپنی پورٹل پر درج کریں۔ Digi Help آپ کا بل نمبر محفوظ نہیں کرتا۔</p>
+      </div>
+      <div class="form-group">
+        <label for="taxIncome">رقم درج کریں (PKR)</label>
+        <input id="taxIncome" type="number" placeholder="مثال: 100000" dir="ltr" />
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-gold" type="button" onclick="calculateTax()">
+          🧮 ٹیکس معلوم کریں
+        </button>
+      </div>
+      <div id="taxResult" class="result-box" style="display:none;"></div>
     </section>
-    <section class="card history">
-      <div class="section-head"><h2>حالیہ اندراجات</h2><button id="clearBtn" class="text-btn">تمام اندراجات مٹائیں</button></div>
-      <div id="entries"><p class="empty">ابھی کوئی اندراج موجود نہیں۔</p></div>
+
+    <!-- PANEL 4: Free Ask AI -->
+    <section id="panel-ai" class="panel">
+      <div class="panel-header">
+        <h2>🤖 Ask AI — مفت مددگار</h2>
+        <button class="close-btn" type="button" onclick="closePanels()">بند کریں ✖</button>
+      </div>
+      <div id="aiChat" class="ai-chat">
+        <div class="msg bot">السلام علیکم! میں Digi-Help کا مفت AI اسسٹنٹ ہوں۔ آپ مجھ سے EOBI، بینظیر قسط (8171)، فیس، یا ٹیکس کیلکولیٹر کے بارے میں پوچھ سکتے ہیں۔</div>
+      </div>
+      <div class="btn-row" style="margin-top:0;">
+        <input id="aiInput" type="text" placeholder="اپنا سوال یہاں لکھیں..." style="flex:1 1 220px;" />
+        <button class="btn btn-primary" type="button" onclick="askAi()" style="flex:0 0 130px;">بھیجیں</button>
+      </div>
+      <div id="aiLimitText" class="ai-limit">آج کے مفت AI سوالات باقی ہیں: 10 / 10</div>
     </section>
-    <p class="notice">ابتدائی نمونہ: اندراجات اسی براؤزر/ڈیوائس میں محفوظ ہوتے ہیں۔ محفوظ اکاؤنٹس اور آن لائن بیک اپ ابھی منسلک نہیں ہیں۔</p>
+
   </main>
-  <footer>© Digi Help</footer>
+
+  <footer class="footer">
+    © 2026 <strong>Digi-Help (ڈیجی ہیلپ)</strong> — سروس فیس: 500 روپے |
+    واٹس ایپ: <a href="https://wa.me/923062365713" target="_blank" rel="noopener noreferrer" dir="ltr">+92 306 2365713</a>
+  </footer>
+
+  <!-- Floating WhatsApp Button -->
+  <a class="wa-float" href="https://wa.me/923062365713?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%DB%8C%DA%A9%D9%85!%20%D9%85%D8%AC%DA%BE%DB%92%20Digi-Help%20%D8%B3%DB%92%20%D9%85%D8%AF%D8%AF%20%DA%86%D8%A7%DB%81%DB%8C%DB%92" target="_blank" rel="noopener noreferrer" title="WhatsApp par rabta karein">
+    💬
+  </a>
+
   <script src="app.js"></script>
 </body>
 </html>

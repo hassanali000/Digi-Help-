@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#fde047"/>
+    </linearGradient>
+  </defs>
+  <circle cx="120" cy="120" r="112" fill="url(#bgGrad)" stroke="url(#goldGrad)" stroke-width="6"/>
+  <circle cx="120" cy="120" r="96" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2" stroke-dasharray="6,6"/>
+  <!-- Crescent & Star -->
+  <path d="M128 46a16 16 0 1 0 12 26 13 13 0 1 1-12-26z" fill="#fde047"/>
+  <polygon points="138,53 140,58 145,58 141,61 142.5,66 138,63 133.5,66 135,61 131,58 136,58" fill="#fde047"/>
+  <!-- DH Monogram -->
+  <text x="120" y="138" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="68" fill="#ffffff" letter-spacing="-2">DH</text>
+  <!-- Title -->
+  <text x="120" y="172" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="20" fill="#fde047" letter-spacing="2">DIGI-HELP</text>
+  <text x="120" y="196" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-weight="600" font-size="14" fill="#d1fae5">ڈیجی ہیلپ</text>
+</svg>
